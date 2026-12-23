@@ -18,8 +18,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Cho phép chạy gradlew
-        run: chmod +x gradlew
+      - name: Cài Gradle và tạo gradlew (nếu thiếu)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Tạo file gradlew nếu chưa có
+        run: |
+          if [ ! -f "./gradlew" ]; then
+            gradle wrapper --gradle-version 8.9
+          fi
+          chmod +x gradlew
 
       - name: Build APK (debug)
         run: ./gradlew assembleDebug
