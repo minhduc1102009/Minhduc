@@ -18,10 +18,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Tìm thư mục project Android
+        id: find
+        run: |
+          DIR=$(dirname "$(find . -name 'settings.gradle.kts' -not -path '*/node_modules/*' | head -n 1)")
+          if [ -z "$DIR" ] || [ "$DIR" = "." ]; then DIR="."; fi
+          echo "Tìm thấy project tại: $DIR"
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+
       - name: Cài Gradle và tạo gradlew (nếu thiếu)
         uses: gradle/actions/setup-gradle@v4
 
       - name: Tạo file gradlew nếu chưa có
+        working-directory: ${{ steps.find.outputs.dir }}
         run: |
           if [ ! -f "./gradlew" ]; then
             gradle wrapper --gradle-version 8.9
@@ -29,10 +38,11 @@ jobs:
           chmod +x gradlew
 
       - name: Build APK (debug)
+        working-directory: ${{ steps.find.outputs.dir }}
         run: ./gradlew assembleDebug
 
       - name: Lưu APK để tải về
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ steps.find.outputs.dir }}/app/build/outputs/apk/debug/app-debug.apk
